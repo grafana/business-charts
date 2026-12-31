@@ -151,9 +151,11 @@ export const EchartsPanel: React.FC<Props> = ({ options, data, width, height, re
     });
 
     /**
-     * Wait until Data Source return results
+     * Wait until Data Source return results.
+     * Error is processed too, so the panel keeps rendering whatever data the
+     * next refresh delivers instead of staying frozen on stale data.
      */
-    if (data.state && ![LoadingState.Done, LoadingState.Streaming].includes(data.state)) {
+    if (data.state && ![LoadingState.Done, LoadingState.Streaming, LoadingState.Error].includes(data.state)) {
       return unsubscribeFn;
     }
 
