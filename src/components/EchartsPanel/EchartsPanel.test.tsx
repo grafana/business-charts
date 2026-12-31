@@ -526,6 +526,53 @@ describe('Panel', () => {
       );
     });
 
+    it('Should apply result when data state is Error', () => {
+      const getOption = `
+        return {
+          series: []
+        }
+      `;
+      const setOptionMock = jest.fn();
+      jest.mocked(echarts.init).mockImplementation(
+        () =>
+          ({
+            setOption: setOptionMock,
+            on: jest.fn(),
+            off: jest.fn(),
+          }) as any
+      );
+      render(getComponent({ options: { getOption } }, LoadingState.Error));
+
+      expect(setOptionMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          series: [],
+        }),
+        true
+      );
+    });
+
+    it('Should update chart when data state recovers from Error to Done', () => {
+      const getOption = `
+        return {
+          series: []
+        }
+      `;
+      const setOptionMock = jest.fn();
+      jest.mocked(echarts.init).mockImplementation(
+        () =>
+          ({
+            setOption: setOptionMock,
+            on: jest.fn(),
+            off: jest.fn(),
+          }) as any
+      );
+      const { rerender } = render(getComponent({ options: { getOption } }, LoadingState.Error));
+      expect(setOptionMock).toHaveBeenCalledTimes(1);
+
+      rerender(getComponent({ options: { getOption } }, LoadingState.Done));
+      expect(setOptionMock).toHaveBeenCalledTimes(2);
+    });
+
     it('Should apply result for v2 result', () => {
       const getOption = `
         return {
